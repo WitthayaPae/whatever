@@ -30,7 +30,7 @@ export MSYS_NO_PATHCONV=1          #  Git Bash would rewrite /sdcard paths
 HERE="$(cd "$(dirname "$0")" && pwd)"
 OS="${1:-}"; SER="${2:--}"; LABEL="${3:-run}"; N="${4:-500}"; SECS="${5:-120}"
 LDADB="/c/LDPlayer/LDPlayer14/adb.exe"
-UADB="/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/platform-tools/adb.exe"
+UADB="${RAN_ANDROID_PLAYER:-/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer}/SDK/platform-tools/adb.exe"
 OUT="$HERE/bench-results.md"
 LOG="$(mktemp)"
 

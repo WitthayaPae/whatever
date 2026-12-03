@@ -16,7 +16,7 @@ REPORT="$1"
 [ -f "$REPORT" ] || { echo "usage: $0 report.txt"; exit 1; }
 
 HERE="$(cd "$(dirname "$0")/../.." && pwd)"
-BIN="/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer/NDK/toolchains/llvm/prebuilt/windows-x86_64/bin"
+BIN="${RAN_ANDROID_PLAYER:-/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer}/NDK/toolchains/llvm/prebuilt/windows-x86_64/bin"
 
 BID=$(sed -n 's/^build-id: \([0-9a-f]*\).*/\1/p' "$REPORT" | head -1)
 ABI=$(sed -n 's/^platform: android .* \([a-z0-9_-]*\)$/\1/p' "$REPORT" | head -1)

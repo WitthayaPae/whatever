@@ -4,7 +4,7 @@
 # Typing goes through key events rather than taps: the client's own on-screen
 # keyboard is gone - the device raises its own - so the old coordinate taps
 # landed on the Android keyboard and typed nonsense into the ID field.
-ADB="/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/platform-tools/adb.exe"
+ADB="${RAN_ANDROID_PLAYER:-/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer}/SDK/platform-tools/adb.exe"
 D="${D:-127.0.0.1:5555}"
 t() { "$ADB" -s "$D" shell input tap "$1" "$2"; sleep "${3:-0.5}"; }
 k() { "$ADB" -s "$D" shell input keyevent "$@"; sleep 1; }

@@ -6,7 +6,7 @@
 # is swallowed and every later tap lands on an empty screen. Here the launch is
 # retried until a pid actually exists, and each step waits on the client's own
 # log rather than on a fixed sleep.
-ADB="/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/platform-tools/adb.exe"
+ADB="${RAN_ANDROID_PLAYER:-/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer}/SDK/platform-tools/adb.exe"
 D="${D:-127.0.0.1:5555}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 

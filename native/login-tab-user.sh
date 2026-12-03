@@ -11,7 +11,7 @@
 # So this waits for the client to say it is up, and checks its own work.
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
-ADB="${ADB:-/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/platform-tools/adb.exe}"
+ADB="${ADB:-${RAN_ANDROID_PLAYER:-/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer}/SDK/platform-tools/adb.exe}"
 D="${D:-adb-R52Y109PD8R-nvmo4D._adb-tls-connect._tcp}"
 
 CRED="$HERE/.login"

@@ -955,6 +955,11 @@ int32_t onInputEvent(android_app *app, AInputEvent *event) {
                 //  Android 12+): injected by an accessibility service, which is
                 //  how auto-click apps tap. Only counted, for the server's log.
                 if (AMotionEvent_getFlags(event) & 0x800) RanTouch_NoteInjectedDown();
+                //  Raw panel point (no rounding), the event's own input time and
+                //  the injected mark: the precise auto-click figures (touch_ui.h).
+                RanTouch_NoteDownRaw(pid, AMotionEvent_getX(event, (size_t)idx), AMotionEvent_getY(event, (size_t)idx),
+                                     (long long)AMotionEvent_getEventTime(event),
+                                     (AMotionEvent_getFlags(event) & 0x800) ? 1 : 0);
                 if (RanTouch_PointerDown(pid, (float)px, (float)py)) return 1;
                 RanGesture_Down(px, py);
                 return 1;
@@ -978,6 +983,8 @@ int32_t onInputEvent(android_app *app, AInputEvent *event) {
             case AMOTION_EVENT_ACTION_UP:
             case AMOTION_EVENT_ACTION_POINTER_UP:
             case AMOTION_EVENT_ACTION_CANCEL:
+                RanTouch_NoteUpRaw(pid, AMotionEvent_getX(event, (size_t)idx), AMotionEvent_getY(event, (size_t)idx),
+                                   (long long)AMotionEvent_getEventTime(event));
                 if (RanTouch_PointerUp(pid, (float)px, (float)py)) return 1;
                 RanGesture_Up(px, py);
                 return 1;

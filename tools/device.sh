@@ -13,7 +13,7 @@
 # on, so it must be looked up rather than remembered.
 set -uo pipefail
 
-ADB="/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/platform-tools/adb.exe"
+ADB="${RAN_ANDROID_PLAYER:-/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer}/SDK/platform-tools/adb.exe"
 # Unity 2021.3 also ships an adb (v32) whose mDNS discovery returns nothing.
 # The v36 one from 6000.5.8f1 finds the device immediately.
 export ADB_MDNS_OPENSCREEN=1

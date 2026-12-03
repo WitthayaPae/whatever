@@ -157,6 +157,19 @@ extern "C" void RanTouch_TakeBotStats(int *taps, int *spots, int *gapCV1000);
     accessibility service (Android 12+). iOS has no such mark: never called. */
 extern "C" void RanTouch_NoteInjectedDown(void);
 extern "C" int  RanTouch_TakeInjected(void);
+/*  Precise auto-click figures (2026-12-03). The platform passes every touch's
+    raw panel point, its own input timestamp (ns) and the injected mark BEFORE
+    RanTouch_PointerDown / RanTouch_PointerUp. Only INJECTED presses on attack
+    and the skill circles are measured. Taken once a minute:
+      presses  injected attack/skill presses
+      top      how many of them hit the single most used exact raw point
+      still    how many lifted at exactly the point they went down
+      dur10    spread (std dev) of their down->up times, x10 ms (0 = too few)
+      gap1000  spread (CV) of the gaps between them x1000 (0 = too few)
+    iOS has no injected mark: nothing is ever measured there.             */
+extern "C" void RanTouch_NoteDownRaw(int id, float rawX, float rawY, long long tNs, int injected);
+extern "C" void RanTouch_NoteUpRaw(int id, float rawX, float rawY, long long tNs);
+extern "C" void RanTouch_TakeClickStats(int *presses, int *top, int *still, int *dur10, int *gap1000);
 
 extern "C" void RanTouch_SetChatButton(float cx, float cy, float r, int mode);
 

@@ -24,6 +24,9 @@ int  RanUI_PasteHoldAt ( int x, int y );
 //  Drag-to-scroll: is there a list under the point, and move it by dy.
 int  RanUI_ScrollableAt ( int x, int y, int *parkX, int *parkY );
 int  RanUI_ScrollAt ( int x, int y, float dy );
+//  On a lobby window or button (server / login / character pages): no right
+//  click and no camera drag there, the lobby only answers the left button.
+int  RanUI_LobbyControlAt ( int x, int y ) __attribute__((weak));
 }
 
 namespace {
@@ -171,13 +174,18 @@ extern "C" void RanGesture_Tick ( void ) {
     if (g_gesture.moved) return;        // a drag in progress, not a hold
     if (nowMs() - g_gesture.downMs < kLongPressMs) return;
     //  Typing, and the hold is on the box: the paste menu, and nothing else -
-    //  no right click, and the release that follows is no tap.
+    //  no right click, and the release that follows is no tap. First, so the
+    //  login ID / password boxes (inside lobby windows) still paste.
     if (g_imeActive && RanUI_PasteHoldAt ( g_gesture.x, g_gesture.y )) {
         RanPlat_Log ( RANLOG_INFO, "RanTouch", "GESTURE paste menu at (%d,%d)", g_gesture.x, g_gesture.y );
         g_gesture.active  = false;
         g_gesture.pressed = false;
         return;
     }
+    //  A slow press on a lobby button is still a tap (2026-12-02: the character
+    //  page's buttons sometimes did nothing - a press held past kLongPressMs
+    //  had become a right click).
+    if (RanUI_LobbyControlAt && RanUI_LobbyControlAt ( g_gesture.x, g_gesture.y )) return;
     gesturePress ( 1 );                 // right
 }
 
@@ -289,7 +297,12 @@ extern "C" void RanGesture_Move ( int x, int y ) {
             //  Dragging from a player's name is the commonest way to turn the
             //  camera in town, because in town there is a name under every
             //  pixel.
-            gesturePress ( RanUI_PointInDragControl ( g_gesture.x, g_gesture.y ) ? 0 : 2 );
+            //  Lobby windows count as controls too (their test is not the
+            //  in-game one): a finger that slid on a lobby button is a left
+            //  drag, which still clicks when it ends on the button.
+            const bool bOnControl = RanUI_PointInDragControl ( g_gesture.x, g_gesture.y ) ||
+                ( RanUI_LobbyControlAt && RanUI_LobbyControlAt ( g_gesture.x, g_gesture.y ) );
+            gesturePress ( bOnControl ? 0 : 2 );
             RanInput_PointerMove ( x, y );
         }
     }

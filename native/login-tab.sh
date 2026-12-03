@@ -4,7 +4,7 @@
 # The tablet is 2560x1600 and the client's logical size is 1280x800, so the
 # outer GUI sits differently from the 16:9 emulator - these coordinates were
 # measured from the tablet's own screen, not derived from the other device's.
-ADB="/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/platform-tools/adb.exe"
+ADB="${RAN_ANDROID_PLAYER:-/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer}/SDK/platform-tools/adb.exe"
 D="${D:-adb-R52Y109PD8R-nvmo4D._adb-tls-connect._tcp}"
 t() { "$ADB" -s "$D" shell input tap "$1" "$2"; sleep "${3:-0.5}"; }
 shot() { "$ADB" -s "$D" exec-out screencap -p > "out/$1"; }

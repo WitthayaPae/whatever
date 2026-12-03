@@ -4,7 +4,7 @@ set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
 N="$HERE/.."
 SRC="$N/../../SOURCE"
-U="/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer"
+U="${RAN_ANDROID_PLAYER:-/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer}"
 CLANG="$U/NDK/toolchains/llvm/prebuilt/windows-x86_64/bin/clang++.exe"
 
 INC=(-I"$N/shim/win" -I"$N/shim/d3d" -I"$SRC/Tik/DXInclude" -I"$N/third_party/minilzo-2.10"
