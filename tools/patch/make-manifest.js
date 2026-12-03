@@ -868,6 +868,11 @@ const UP = path.join(path.dirname(OUT), 'upload');
    *      run are checked, which is a handful - not the whole manifest.        */
   const NEEDED = new Set(files.map(f => f.sha256));
   if (apk) NEEDED.add(apk.sha256);
+  //  Parts too: Android downloads a split file by its parts, not the whole blob.
+  //  Without this the drop pass below threw staged parts away as "not named by
+  //  this manifest" and the audit never asked the server for them - store 836
+  //  was staged without the five new Animation.rcc parts (found 2026-11-24).
+  for (const f of files) for (const p of f.parts || []) NEEDED.add(p.sha256);
 
   let liveHave = null;
   {
@@ -880,6 +885,7 @@ const UP = path.join(path.dirname(OUT), 'upload');
                  ? live.files
                  : Object.entries(live.files).map(([p, v]) => (typeof v === 'string' ? { sha256: v } : v));
       for (const e of ents) if (e && e.sha256) liveHave.add(e.sha256);
+      for (const e of ents) for (const p of (e && e.parts) || []) liveHave.add(p.sha256);
       if (live.apk && live.apk.sha256) liveHave.add(live.apk.sha256);
     }
   }

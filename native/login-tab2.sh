@@ -4,7 +4,7 @@
 # Coordinates re-measured on 2026-08-30 from the tablet's own screen. The ID
 # field already has focus when the login dialog opens, so the first keys go
 # straight in - tapping it again only raised the clipboard strip.
-ADB="/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/platform-tools/adb.exe"
+ADB="${RAN_ANDROID_PLAYER:-/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer}/SDK/platform-tools/adb.exe"
 t() { "$ADB" shell input tap "$1" "$2"; sleep "${3:-0.5}"; }
 k() { for a in "$@"; do "$ADB" shell input keyevent "$a"; sleep 0.6; done; }
 

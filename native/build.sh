@@ -2,7 +2,7 @@
 # Native Android build of the PC client. Usage: ./build.sh [target] [--clean]
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
-U="/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer"
+U="${RAN_ANDROID_PLAYER:-/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer}"
 NDK="$U/NDK"; CM="$U/SDK/cmake/3.22.1/bin"
 
 #  ASAN=1 builds with AddressSanitizer. The runtime and a wrap.sh have to go

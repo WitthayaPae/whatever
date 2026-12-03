@@ -6,7 +6,7 @@
 # an empty password. The emulator accepts `input text` straight into the focused
 # edit box, so the credentials are typed instead of aimed at.
 set -e
-A="/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/platform-tools/adb.exe"
+A="${RAN_ANDROID_PLAYER:-/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer}/SDK/platform-tools/adb.exe"
 D="${D:-127.0.0.1:5555}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 #  Credentials come from native/.login, which is gitignored and which this

@@ -13,7 +13,7 @@
 set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
 CLIENT="$(cd "$HERE/../../CLIENT" && pwd)"
-ADB="/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/platform-tools/adb.exe"
+ADB="${RAN_ANDROID_PLAYER:-/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer}/SDK/platform-tools/adb.exe"
 export MSYS_NO_PATHCONV=1
 D="${D:-$("$ADB" devices | awk 'NR>1 && $2=="device" {print $1; exit}')}"
 [ -n "$D" ] || { echo "[!] no device"; exit 1; }

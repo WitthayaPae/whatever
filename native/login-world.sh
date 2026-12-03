@@ -2,7 +2,7 @@
 # Log in and enter the world, waiting on the client's own log rather than on
 # pixels. The start button sits lower than the character list; the earlier
 # coordinate landed above it and the world was never reached.
-ADB="/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/platform-tools/adb.exe"
+ADB="${RAN_ANDROID_PLAYER:-/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer}/SDK/platform-tools/adb.exe"
 D="${D:-emulator-5554}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 "$HERE/login-emu.sh" "${1:-charsel.png}" >/dev/null 2>&1 || true

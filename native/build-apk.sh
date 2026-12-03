@@ -14,7 +14,7 @@ set -e
 #  on for this script whatever the caller had.
 unset MSYS_NO_PATHCONV MSYS2_ARG_CONV_EXCL
 HERE="$(cd "$(dirname "$0")" && pwd)"
-U="/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer"
+U="${RAN_ANDROID_PLAYER:-/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer}"
 BT="$U/SDK/build-tools/36.0.0"
 PLATFORM="$U/SDK/platforms/android-34/android.jar"
 JAVA="$U/OpenJDK/bin/java.exe"

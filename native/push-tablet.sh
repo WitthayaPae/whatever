@@ -13,7 +13,7 @@ win() { cygpath -w "$1"; }
 
 HERE="$(cd "$(dirname "$0")" && pwd)"
 CLIENT="$HERE/../../CLIENT"
-ADB="${ADB:-/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/platform-tools/adb.exe}"
+ADB="${ADB:-${RAN_ANDROID_PLAYER:-/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer}/SDK/platform-tools/adb.exe}"
 DEV="${DEV:?set DEV to the device serial}"
 DEST=/sdcard/ran
 

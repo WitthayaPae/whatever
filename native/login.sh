@@ -6,7 +6,7 @@
 # client puts it, offset by the centring the outer GUI does itself — these are
 # the measured on-screen values, re-derived 2026-08-25 after the GUI scale work
 # moved them.
-ADB="/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer/SDK/platform-tools/adb.exe"
+ADB="${RAN_ANDROID_PLAYER:-/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer}/SDK/platform-tools/adb.exe"
 D="${D:-127.0.0.1:5555}"
 t() { "$ADB" -s "$D" shell input tap "$1" "$2"; sleep "${3:-0.5}"; }
 shot() { "$ADB" -s "$D" exec-out screencap -p > "out/$1"; }

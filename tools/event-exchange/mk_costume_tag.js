@@ -13,7 +13,8 @@
 // Writes <out dir>/ItemStrTable.txt, ItemStrTable_en.txt, GLogic.rcc and
 // changed.tsv. The tag bytes are put in front of the name's own bytes; every
 // other byte of both tables is checked unchanged after re-encoding.
-const [, , T, RCC, OUT] = process.argv;
+//   optional 4th argument: extra ids to tag, e.g. 931/311,931/312
+const [, , T, RCC, OUT, EXTRA] = process.argv;
 const fs = require('fs');
 const path = require('path');
 const itemdb = require(T + '/itemdb.js');
@@ -77,6 +78,14 @@ for (const [id, b] of items) {
   const th = nTH.get(b.name);
   if (th === undefined || SKIP.test(th)) continue;
   if (!targets.has(b.name)) targets.set(b.name, [id, kind]);
+}
+//	Extra ids named on the command line (2026-11-18, the user: "all the import
+//	should have [ทับ]"): 931/311, an EP7 Adidas costume box whose EP7 contents
+//	do not exist, so the all-costume rule above cannot see it.
+for (const id of (EXTRA || '').split(',').filter(Boolean)) {
+  const b = items.get(id);
+  if (!b || !b.name) throw new Error('extra id not found: ' + id);
+  if (!targets.has(b.name)) targets.set(b.name, [id, 'extra']);
 }
 
 const tagTH = Buffer.from(enc874(MARK_TH)).toString('latin1');

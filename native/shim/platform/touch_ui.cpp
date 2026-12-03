@@ -2012,7 +2012,43 @@ double g_botLastTap = -1.0;
 int    g_botGapN = 0;
 double g_botGapSum = 0.0, g_botGapSq = 0.0;
 
+//  Precise auto-click figures (RanTouch_TakeClickStats, touch_ui.h). One
+//  record per pointer between its down and up; botNoteTap marks the record of
+//  the touch going down right now when it is an attack/skill press.
+struct RawTouch { bool live, injected, counted; float x, y; long long t; };
+const int kRawMax = 10;
+RawTouch g_raw[kRawMax];
+int      g_rawDownId = -1;          //  the pointer RanTouch_NoteDownRaw just saw
+const int kClickPtMax = 32;
+float    g_clkPtX[kClickPtMax], g_clkPtY[kClickPtMax];
+int      g_clkPtN[kClickPtMax];
+int      g_clkPts = 0;
+int      g_clkPresses = 0, g_clkStill = 0;
+int      g_clkDurN = 0;     double g_clkDurSum = 0.0, g_clkDurSq = 0.0;
+long long g_clkLastT = -1;
+int      g_clkGapN = 0;     double g_clkGapSum = 0.0, g_clkGapSq = 0.0;
+
+void clickNoteDown(void) {
+    if (g_rawDownId < 0 || g_rawDownId >= kRawMax) return;
+    RawTouch &r = g_raw[g_rawDownId];
+    if (!r.live || !r.injected || r.counted) return;
+    r.counted = true;
+    ++g_clkPresses;
+    //  Exact raw point, not a rounded pixel: a finger never lands on the same
+    //  sub-pixel point twice in a row for long, an injected gesture always does.
+    int i = 0;
+    for (; i < g_clkPts; ++i) if (g_clkPtX[i] == r.x && g_clkPtY[i] == r.y) break;
+    if (i < g_clkPts) ++g_clkPtN[i];
+    else if (g_clkPts < kClickPtMax) { g_clkPtX[g_clkPts] = r.x; g_clkPtY[g_clkPts] = r.y; g_clkPtN[g_clkPts] = 1; ++g_clkPts; }
+    if (g_clkLastT >= 0) {
+        const double gap = (r.t - g_clkLastT) / 1e9;
+        if (gap > 0.0 && gap <= 10.0) { ++g_clkGapN; g_clkGapSum += gap; g_clkGapSq += gap * gap; }
+    }
+    g_clkLastT = r.t;
+}
+
 void botNoteTap(float x, float y) {
+    clickNoteDown();
     ++g_botTaps;
     const int ix = (int)floorf(x), iy = (int)floorf(y);
     bool seen = false;
@@ -2034,6 +2070,60 @@ void botNoteTap(float x, float y) {
 }   // namespace
 
 extern "C" void RanTouch_NoteInjectedDown(void) { ++g_botInjected; }
+
+//  RAN EMU only (/emu_inject): every touch counts as injected, so the rule can
+//  be tried on a phone that has no auto-click app. Nothing else calls it.
+static int g_testInjected = 0;
+extern "C" void RanTouch_SetTestInjected(int on) { g_testInjected = on; }
+
+extern "C" void RanTouch_NoteDownRaw(int id, float rawX, float rawY, long long tNs, int injected) {
+    if (g_testInjected) injected = 1;
+    g_rawDownId = -1;
+    if (id < 0 || id >= kRawMax) return;
+    RawTouch &r = g_raw[id];
+    r.live = true; r.injected = injected != 0; r.counted = false;
+    r.x = rawX; r.y = rawY; r.t = tNs;
+    g_rawDownId = id;
+}
+
+extern "C" void RanTouch_NoteUpRaw(int id, float rawX, float rawY, long long tNs) {
+    g_rawDownId = -1;
+    if (id < 0 || id >= kRawMax) return;
+    RawTouch &r = g_raw[id];
+    if (r.live && r.counted) {
+        if (rawX == r.x && rawY == r.y) ++g_clkStill;
+        const double ms = (tNs - r.t) / 1e6;
+        if (ms >= 0.0 && ms <= 5000.0) { ++g_clkDurN; g_clkDurSum += ms; g_clkDurSq += ms * ms; }
+    }
+    r.live = false;
+}
+
+extern "C" void RanTouch_TakeClickStats(int *presses, int *top, int *still, int *dur10, int *gap1000) {
+    int best = 0;
+    for (int i = 0; i < g_clkPts; ++i) if (g_clkPtN[i] > best) best = g_clkPtN[i];
+    int d = 0;
+    if (g_clkDurN >= 20) {
+        const double m = g_clkDurSum / g_clkDurN;
+        double v = g_clkDurSq / g_clkDurN - m * m; if (v < 0.0) v = 0.0;
+        d = (int)(sqrt(v) * 10.0 + 0.5); if (d < 1) d = 1; if (d > 65535) d = 65535;   //  0 = too few
+    }
+    int g = 0;
+    if (g_clkGapN >= 20) {
+        const double m = g_clkGapSum / g_clkGapN;
+        double v = g_clkGapSq / g_clkGapN - m * m; if (v < 0.0) v = 0.0;
+        if (m > 0.0) g = (int)(sqrt(v) / m * 1000.0 + 0.5);
+        if (g < 1) g = 1; if (g > 65535) g = 65535;
+    }
+    if (presses) *presses = g_clkPresses;
+    if (top)     *top = best;
+    if (still)   *still = g_clkStill;
+    if (dur10)   *dur10 = d;
+    if (gap1000) *gap1000 = g;
+    g_clkPts = 0; g_clkPresses = 0; g_clkStill = 0;
+    g_clkDurN = 0; g_clkDurSum = g_clkDurSq = 0.0;
+    g_clkGapN = 0; g_clkGapSum = g_clkGapSq = 0.0;
+    g_clkLastT = -1;
+}
 
 extern "C" int RanTouch_TakeInjected(void) {
     const int n = g_botInjected;

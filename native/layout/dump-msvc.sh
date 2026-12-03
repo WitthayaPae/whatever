@@ -2,7 +2,7 @@
 # Dump record layouts using the TRUE MSVC x86 ABI (long long aligns to 8, MSVC
 # packing rules) — this is the server's layout, so it is the reference.
 HERE="$(cd "$(dirname "$0")" && pwd)"; N="$HERE/.."; SRC="$N/../../SOURCE"
-U="/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer"
+U="${RAN_ANDROID_PLAYER:-/c/Program Files/Unity/Hub/Editor/6000.5.8f1/Editor/Data/PlaybackEngines/AndroidPlayer}"
 SYSROOT="$U/NDK/toolchains/llvm/prebuilt/windows-x86_64/sysroot"
 CLANG="$U/NDK/toolchains/llvm/prebuilt/windows-x86_64/bin/clang++.exe"
 "$CLANG" --target=i686-pc-windows-msvc19.30 -nostdinc++ -D_LIBCPP_NO_VCRUNTIME \

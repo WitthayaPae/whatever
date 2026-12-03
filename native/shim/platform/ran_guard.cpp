@@ -284,6 +284,18 @@ void FindSelf ()
     Dl_info info;
     if ( dladdr ( (const void *) &FindSelf, &info ) && info.dli_fname ) {
         std::string p = info.dli_fname;
+        //  Installed from Google Play, the library is loaded straight out of the
+        //  ABI split: ".../com.legacym.online-xxx/split_config.arm64_v8a.apk!/lib/
+        //  arm64-v8a/libran.so". Cutting at "/lib/" left ".../split_config...apk!"
+        //  as the game's folder, so the game's own split APK and base.odex were
+        //  reported as injected code (2026-11-29: every Play install). The folder
+        //  is the one that holds the APK.
+        const size_t bang = p.find ( ".apk!/" );
+        if ( bang != std::string::npos ) {
+            p.resize ( bang );
+            p.resize ( p.rfind ( '/' ) + 1 );
+            p += "base.apk";
+        }
         size_t cut = p.find ( "/base.apk" );
         if ( cut == std::string::npos ) cut = p.find ( "/lib/" );
         g_appDir = cut != std::string::npos ? p.substr ( 0, cut ) : p.substr ( 0, p.rfind ( '/' ) );
